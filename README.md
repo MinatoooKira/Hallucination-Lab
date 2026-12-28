@@ -1,3 +1,51 @@
+<h1 align="center">Redesigning TrpR for melatonin sensing</h1>
+
+<p align="center"><a href="case-studies/trpr/README.md">Study and data</a> · <a href="#presentation">All 12 slides</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="#design-tasks">Hallucination Lab guide</a></p>
+
+Can a transcription factor respond to a different molecule and still move its DNA recognition arms in the same way? This fork documents a computational study of the tryptophan repressor **TrpR**, adapted from the two-state example in [Hallucination Lab](https://github.com/Terry-Wang-Lynx/Hallucination-Lab).
+
+Of **84 variants**, **TRP-D074** most closely matched the reference motion. AlphaFold 3 predicted **12.58°** of rotation with melatonin, compared with **12.16°** for wild-type TrpR with L-tryptophan. The small changes in protein–DNA interface confidence leave the key question open. Does melatonin actually strengthen DNA binding?
+
+## Presentation
+
+[Motivation](#motivation) · [Design](#design) · [Results](#results) · [Per-seed data](case-studies/trpr/data/slide-12.csv)
+
+> **AlphaFold 3 output** · The aligned, averaged and rendered predictions and their derived scores are subject to the [Output Terms of Use](case-studies/trpr/TERMS_OF_USE.md) and [binding notice](case-studies/trpr/Legally%20Binding%20Terms%20of%20Use.txt). See [Abramson et al., Nature (2024)](https://doi.org/10.1038/s41586-024-07487-w).
+
+### Motivation
+
+![01 / 12 · TrpR and melatonin in the proposed sensor](case-studies/trpr/slides/01.png)
+
+![02 / 12 · A published membrane GPCR sensor and a proposed soluble TrpR reporter in yeast](case-studies/trpr/slides/02.png)
+
+![03 / 12 · Potential applications in strain screening, metabolic regulation and monitoring intermediates](case-studies/trpr/slides/03.png)
+
+![04 / 12 · Wild-type TrpR with and without L-tryptophan. AF3 predicts a 12.16° rotation.](case-studies/trpr/slides/04.png)
+
+### Design
+
+![05 / 12 · How the two-state problem changes from an SBP to a transcription factor](case-studies/trpr/slides/05.png)
+
+![06 / 12 · The six terms in the TrpR objective and their relative weights](case-studies/trpr/slides/06.png)
+
+![07 / 12 · The native transition and a no-change control distinguish two versions of the score](case-studies/trpr/slides/07.png)
+
+### Results
+
+![08 / 12 · 84 variants, three conditions and 60 models per condition for each variant](case-studies/trpr/slides/08.png)
+
+![09 / 12 · AF3 predicts 12.16° for wild-type TrpR with L-tryptophan and 12.58° for D074 with melatonin](case-studies/trpr/slides/09.png)
+
+![10 / 12 · Six low-error designs and four contrasting examples ranked by 3D error](case-studies/trpr/slides/10.png)
+
+![11 / 12 · The median absolute angle gap across 12 random seeds is 0.65°](case-studies/trpr/slides/11.png)
+
+![12 / 12 · Two predicted TrpR–DNA complexes and all 24 paired changes. The mean ipTM gain in each group is about 0.04.](case-studies/trpr/slides/12.png)
+
+[Study record and figure sources](case-studies/trpr/README.md) · [Back to presentation](#presentation)
+
+---
+
 <h1 align="center">Hallucination Lab</h1>
 
 <p align="center">Hallucination-based protein design with AlphaFold&nbsp;3</p>
