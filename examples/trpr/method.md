@@ -1,0 +1,80 @@
+# TrpR v2 objective and workflow
+
+The study adapts the SBP two-state approach to a symmetric TrpR dimer. One shared pocket sequence is evaluated in apo and melatonin-bound states. The target response is the WT apo → L-tryptophan transition. [loss.py](loss.py) contains the complete differentiable implementation.
+
+## What carries over from SBP
+
+| Component | SBP concept | TrpR implementation |
+| --- | --- | --- |
+| Shared sequence | One sequence across apo/holo states | One 10-position variable across both states and both protein copies |
+| State information | Distogram probabilities | Frozen symmetrized WT apo/Trp probability distributions |
+| Bound-state pocket | Ligand proximity | Named indole-atom distances, tail proximity and short-range crowding |
+| Fold preservation | Maintain a plausible fold | Separate core, dimer and recognition-arm distance groups |
+| Motion | State-dependent distance constraints | Signed motion projection and residual with balanced contraction/expansion |
+| Refolding | External structure prediction | Three-condition AF3 plus matched WT and seed-wise geometry |
+
+The TrpR callback replaces the SBP objective through the public Python interface. DNA is not part of the differentiable inputs. The recognition-arm geometry acts as the structural proxy during design.
+
+## Six loss terms
+
+Let P be a predicted pair-distance distribution over 64 bins and R its frozen WT reference. Define the CDF difference over the 63 finite thresholds.
+
+$$G_k(P,R)=\sum_{b=0}^{k}(P_b-R_b),\qquad k=0,\ldots,62.$$
+
+The open-ended final bin receives no invented distance. The implementation uses the original AF3 finite grid with spacing 0.3125 Å. Pair weights and normalization scales are stored in `reference.npz` and checked on load.
+
+$$L=0.15L_{apo}+0.20L_{on}+0.30L_{motion}+0.20L_{ligand}+0.10L_{fold}+0.05L_{prior}.$$
+
+Smaller is better. The internal implementation revision is v2.1, labelled v2 in the presentation.
+
+For the two protein copies, the aggregation operator penalizes imbalance.
+
+$$M(x_1,x_2)=\frac{x_1+x_2}{2}+0.25\left(\sqrt{(x_1-x_2)^2+10^{-6}}-10^{-3}\right).$$
+
+Apo and bound-state losses compare CDFs to their separate WT references, with pair weights w and frozen scale S_C.
+
+$$L_{apo}=M\!\left(\sum_iw_i\frac{\|G(P^A_{apo,i},R_{apo,i})\|^2}{S_C},\sum_iw_i\frac{\|G(P^B_{apo,i},R_{apo,i})\|^2}{S_C}\right).$$
+
+The on term uses the same expression for the predicted holo state and WT Trp reference.
+
+For each protein copy, define a signed finite-grid shift u for the predicted transition and v for the reference transition.
+
+$$u_i=0.3125\sum_kG_k(P_{apo,i},P_{holo,i}),\qquad v_i=0.3125\sum_kG_k(R_{apo,i},R_{Trp,i}).$$
+
+$$q_s=\frac{\sum_iw_i^{motion}u_{s,i}v_i}{S_D},\qquad r_s=\frac{\sum_iw_i^{motion}(u_{s,i}-q_sv_i)^2}{S_D}.$$
+
+$$L_{motion}=M((q_A-1)^2+r_A,(q_B-1)^2+r_B)+0.25(q_A-q_B)^2.$$
+
+Here S_D is the weighted squared reference shift. Contracting and expanding pairs each contribute half the reference energy. q is a dimensionless distance-motion projection. Coordinate angles are calculated after AF3 refolding.
+
+The fold term averages normalized CDF disagreement over three groups, two states and both copies. The groups cover the core, dimer interface and recognition arm. Each group uses its own WT distributions and pair-count average.
+
+For ligand scoring, the two complete C/D assignments are evaluated jointly. A normalized soft minimum with temperature 0.08 chooses between them, ensuring that one ligand cannot satisfy both pockets. The ring component uses the robust penalty ρ(z)=2(√(1+z²)−1) on named indole-atom distances at scale 1.25 Å. Tail proximity and short-range crowding contribute separately.
+
+$$L_{ligand}=0.60L_{ring}+0.20L_{tail}+0.20L_{crowd}.$$
+
+The sequence prior counts each shared position once.
+
+$$L_{prior}=\frac{1}{10}\sum_{i\in pocket}(1-p_i(\mathrm{WT}_i)).$$
+
+During discrete scoring this becomes the fraction of mutated positions. During optimization it differentiates through sequence probabilities.
+
+## Gradient check and sequence proposal
+
+Two backward passes hold the WT logits fixed, one with the complete objective and one excluding the sequence prior. Their difference must agree with the analytic prior gradient within 2% relative error. Every editable position must have a finite nonzero structural gradient. This excludes an apparent gradient generated entirely by the prior.
+
+The initial pilot proposes the lowest-gradient non-WT amino acid at each of 10 positions. Complete discrete scoring determines the best three singles. Their three pairwise combinations bring the pilot to 13 distinct candidates. Selection uses total loss, followed by independent AF3 refolding.
+
+The release retains the fixed calibration and original MSA sampling protocol. A different ligand, construct, distance head or reference requires its own calibration. The bundled controls concern the specific TrpR–melatonin example.
+
+## Independent three-dimensional comparison
+
+After core alignment and symmetric dimer averaging, let a and b be the candidate apo and holo recognition-arm coordinates. A and B are the matched WT apo and Trp coordinates. Write u=b−a, v=B−A and d=RMS(v).
+
+$$q_{3D}=\frac{u\cdot v}{v\cdot v}.$$
+
+$$E_{3D}=0.30\,\mathrm{mean}_{s=A,B}\left(\frac{\theta_s}{\theta_s^{WT}}-1\right)^2+0.30\frac{\mathrm{RMS}(u-v)^2}{d^2}+0.20\frac{\mathrm{RMS}(a-A)^2}{d^2}+0.20\frac{\mathrm{RMS}(b-B)^2}{d^2}.$$
+
+The reference frame uses the 3WRP crystal core. The state transition is derived from WT AF3 predictions. Ranking uses E₃D in ascending order. Per-seed results accompany the ensemble summary. The ligand-design loss and this coordinate metric are distinct quantities.
+
+AF3 refolding assesses predicted structural consistency. The later DNA cofolding study and experimental ligand response are separate stages. The [study archive](../../case-studies/trpr/README.md) records the existing DNA results.

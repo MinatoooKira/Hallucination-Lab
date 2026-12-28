@@ -35,6 +35,6 @@
 
 ## 版本与使用说明
 
-本研究使用 Hallucination Lab 2.0.0。此 fork 保留[上游 2.0.1 的软件和默认任务](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/commit/ff08e6d337253b47d87dd122a8a066850570d5d3)，新增内容为研究方案、完整幻灯片和图表数据。
+本研究使用 Hallucination Lab 2.0.0。此 fork 保留[上游 2.0.1 的软件和默认任务](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/commit/ff08e6d337253b47d87dd122a8a066850570d5d3)，新增内容包括研究方案、完整幻灯片、图表数据，以及通过公开 Python callback 接入的[可运行 TrpR 案例](../../examples/trpr/README.zh-CN.md)。
 
 > **AlphaFold 3 输出说明** · 对齐、平均、渲染后的预测结构和相关分数适用[输出使用条款](TERMS_OF_USE.md)和[使用声明](Legally%20Binding%20Terms%20of%20Use.txt)。模型论文见 [Abramson 等，Nature，2024](https://doi.org/10.1038/s41586-024-07487-w)。

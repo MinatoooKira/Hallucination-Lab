@@ -1,0 +1,32 @@
+{
+  "status": "COMPLETED",
+  "software_version": "2.0.1",
+  "device": "NVIDIA GeForce RTX 5090",
+  "backend": "native JAX",
+  "candidate_count": 13,
+  "selected_count": 4,
+  "af3_input_count": 15,
+  "af3_predictions_run": false,
+  "prior_relative_error": 1.7085837947315544e-07,
+  "full_gradient_norm": 0.004252787679433823,
+  "structural_gradient_norm": 0.0005921676056459546,
+  "wt_loss": 0.12999311089515686,
+  "best_screening_loss": 0.10335532575845718,
+  "configuration": {
+    "name": "demo-trpr",
+    "seed": 42,
+    "eval_seed": 42,
+    "recycle_count": 10,
+    "num_msa": 1024,
+    "top_k": 4,
+    "af3_seeds": [
+      42,
+      137,
+      2026
+    ],
+    "af3_samples_per_seed": 5
+  },
+  "software_test_count": 42,
+  "archived_af3_models_checked": 225,
+  "archived_metric_rows_checked": 40
+}

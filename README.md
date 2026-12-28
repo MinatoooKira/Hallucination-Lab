@@ -6,6 +6,17 @@ Can a transcription factor respond to a different molecule and still move its DN
 
 Of **84 variants**, **TRP-D074** most closely matched the reference motion. AlphaFold 3 predicted **12.58°** of rotation with melatonin, compared with **12.16°** for wild-type TrpR with L-tryptophan. The small changes in protein–DNA interface confidence leave the key question open. Does melatonin actually strengthen DNA binding?
 
+## Run the TrpR design example
+
+[Instructions](examples/trpr/README.md) · [Loss equations](examples/trpr/method.md)
+
+Run the study’s differentiable two-state loss, sequence backward passes, 13-candidate pilot screen and AF3 evaluation workflow. Activate the Hallucination Lab environment with AF3 installed and use one allocated GPU.
+
+```bash
+python examples/trpr/run.py --check
+python examples/trpr/run.py
+```
+
 ## Presentation
 
 [Motivation](#motivation) · [Design](#design) · [Results](#results) · [Per-seed data](case-studies/trpr/data/slide-12.csv)

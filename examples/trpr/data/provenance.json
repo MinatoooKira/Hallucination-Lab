@@ -1,0 +1,28 @@
+{
+  "study_version": "2.0.0",
+  "example_test_target": "2.0.1",
+  "objective_label": "v2",
+  "internal_objective_revision": "v2.1",
+  "reference_sha256": "e4bbe566f6886d9ac1a8a7f76630f28ba20903de507b894a61bb2c5b968763f8",
+  "original_loss_sha256": "1cdeedfe209221dc5b8ae147c68e3de0280c162dc3ebd6d7882f5558587309a7",
+  "loss_port_change": "Only ROOT changed to the example directory. Objective arithmetic unchanged.",
+  "reference_description": "Frozen WT apo/Trp native distogram calibration and crystal indole anchors from the original study.",
+  "msa": "Frozen original WT background shared by both states. Derived AF3 outputs carry the included output terms.",
+  "historical_gradient_check": {
+    "verified": true,
+    "unchanged_wt": true,
+    "prior_relative_error": 1.617622987180638e-07,
+    "version": "2.0.0",
+    "tied_rows": 10,
+    "recycles": 10,
+    "grad_mode": "last_only",
+    "model_grads": true
+  },
+  "files": {
+    "data/3WRP.pdb": "91f06922aca014cb4de40663ec608174c9e69f78ddb0867d3af74cc8c785360c",
+    "data/paired.a3m": "b887393a436bec0f4238a4e04b017c1e905ec0af585baffde605735ff334257a",
+    "data/reference.npz": "e4bbe566f6886d9ac1a8a7f76630f28ba20903de507b894a61bb2c5b968763f8",
+    "data/unpaired.a3m": "f193c1fa188287ceda91a44b664ecdfb3f1cfd919d4c5fe079c0fdb44dff55ae",
+    "data/wt.fasta": "138e9a7ce6da35b4b2763b6f3c5ad839f4bc38baeffad06b174038c551c38ef6"
+  }
+}

@@ -1,0 +1,2 @@
+# Preserve the fixed-width PDB record format and the archived file digest.
+3WRP.pdb whitespace=-blank-at-eol

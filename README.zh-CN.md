@@ -6,6 +6,17 @@
 
 在 **84 种变体**中，**TRP-D074** 的预测运动最接近天然参照。AlphaFold 3 预测，D074 加入褪黑素后的转角为 **12.58°**，野生型加入 L-色氨酸后为 **12.16°**。两组蛋白与 DNA 界面的置信度都只略有上升。褪黑素能否真正增强 DNA 结合，还需要实验验证。
 
+## 运行 TrpR 设计案例
+
+[完整运行说明](examples/trpr/README.zh-CN.md) · [loss 公式](examples/trpr/method.md)
+
+案例包含原研究的双态可微 loss、序列反传、13 条小批量候选生成、离散排榜和 AF3 验收脚本。激活已安装 AF3 的 Hallucination Lab 环境，在分配的一张 GPU 上运行。
+
+```bash
+python examples/trpr/run.py --check
+python examples/trpr/run.py
+```
+
 ## 完整演示
 
 [研究背景](#研究背景) · [设计方法](#设计方法) · [预测结果](#预测结果) · [逐种子数据](case-studies/trpr/data/slide-12.csv)

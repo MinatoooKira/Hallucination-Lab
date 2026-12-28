@@ -1,0 +1,11 @@
+{
+  "model_count": 225,
+  "metric_rows": 40,
+  "matched": true,
+  "maximum_absolute_difference": {
+    "error_3d": 0.0,
+    "angle_deg": 0.0,
+    "q": 0.0,
+    "motion_term": 0.0
+  }
+}

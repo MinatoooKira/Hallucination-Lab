@@ -1,0 +1,9 @@
+# Historical v2.1 objective, shown as v2 in the presentation.
+name = "demo-trpr"
+seed = 42
+eval_seed = 42
+recycle_count = 10
+num_msa = 1024
+top_k = 4
+af3_seeds = [42, 137, 2026]
+af3_samples_per_seed = 5

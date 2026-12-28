@@ -40,6 +40,6 @@ Both groups gained about **0.04** on average. The two comparisons use different 
 
 ## Archive scope
 
-This fork records the study, slides and figure data. The study used Hallucination Lab 2.0.0. The fork preserves the upstream 2.0.1 software at [ff08e6d](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/commit/ff08e6d337253b47d87dd122a8a066850570d5d3). The additions leave the software and its task defaults unchanged.
+This fork records the study, slides and figure data. The study used Hallucination Lab 2.0.0. The fork preserves the upstream 2.0.1 software at [ff08e6d](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/commit/ff08e6d337253b47d87dd122a8a066850570d5d3). The [runnable TrpR example](../../examples/trpr/README.md) integrates the study through the public Python callback API. The upstream engine and built-in task defaults are preserved.
 
 > **AlphaFold 3 output** · Aligned and averaged coordinates, molecular renderings and derived scores are subject to the [Output Terms of Use](TERMS_OF_USE.md) and [binding notice](Legally%20Binding%20Terms%20of%20Use.txt). Cite [Abramson et al., Nature (2024)](https://doi.org/10.1038/s41586-024-07487-w).
