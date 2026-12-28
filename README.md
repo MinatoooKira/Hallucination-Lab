@@ -1,4 +1,4 @@
-<h1 align="center">Redesigning TrpR for melatonin sensing</h1>
+<h1 align="center">Redesigning Transcription Factors for General-Purpose Small-Molecule Sensing</h1>
 
 <p align="center"><a href="case-studies/trpr/README.md">Study and data</a> · <a href="#presentation">All 12 slides</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="#design-tasks">Hallucination Lab guide</a></p>
 
