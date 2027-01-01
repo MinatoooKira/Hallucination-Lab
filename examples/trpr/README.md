@@ -1,71 +1,82 @@
-# TrpR pocket design for melatonin
+# Run the TrpR melatonin sensor study
 
-[中文](README.zh-CN.md) · [10 slides](../../README.md#presentation) · [Equations](method.md) · [Checks](verification.md) · [Results](../../case-studies/trpr/README.md)
+[中文](README.zh-CN.md) · [10 slides](../../README.md#presentation) · [Equations](method.md) · [Verification](verification.md) · [Published results](../../case-studies/trpr/README.md)
 
-This example follows the 37-product study. It uses native templates with empty external MSAs throughout. The matched wild-type apo → L-Trp prediction supplies the target motion. Wild type is abbreviated WT.
-
-| Stage | Code | Output in the recorded study |
-| --- | --- | --- |
-| WT calibration and design | [Calibration](calibration.py), [loss](loss.py), [workflow](workflow.py) | 13 parents and WT, 42 AF3 inputs |
-| Precursor AF3 | [Template mapping](templates.py), [input export](refold.py) | 630 models across three states |
-| Paired inverse folding | [Preparation](inverse/laser_inputs.py), [LASErMPNN adapter](inverse/query_dual.py), [verification](inverse/verify_dual.py) | 76 draws, 37 distinct products |
-| Final AF3 | [Geometry](refold.py) | 1,710 models including WT, 37 ranked products |
-| DNA analysis | [Score calculation](dna_scores.py), [figure checks](../../case-studies/trpr/check_figures.py) | 840 models across WT and six designs |
-
-## Verify the published tables locally
+After the one-time setup below, run [pipeline.py](pipeline.py) from the repository root. It handles parent design through DNA cofolding and reporting.
 
 ```bash
-python case-studies/trpr/check_figures.py
+python3.12 examples/trpr/pipeline.py
 ```
 
-This requires only the Python standard library. Raw structures, AF3 weights and third-party model weights are excluded from this repository.
+The checkout includes the [wild-type (WT) calibration](data/provenance.json), native TrpR templates and [1TRO operator](data/operator.json). External MSAs are empty. Each new run ranks its own predictions. The 37 distinct products and the TRP-L20 result in the slides describe the original study.
 
-## Reproduce the study stages
+## One-time setup
 
-Run from the repository root. Use the [Hallucination Lab environment](../../docs/getting-started/install.md) with authorized AF3 parameters for the design stage, an AF3 installation for refolding, and a separate LASErMPNN environment for inverse folding. Keep the working directory across stages. Use a fresh output directory for each study.
+Use Linux x86-64, Python 3.12, uv and one allocated NVIDIA GPU. On a cluster, run on the compute node with only the assigned GPU visible. The pipeline inherits the scheduler’s GPU mask and does not request resources. The original design ran on a 32 GB RTX 5090. A 24 GB RTX 4090 ran out of memory during WT scoring.
 
-### 1. Generate the parent inputs
+1. Prepare a GPU-enabled Python 3.12 environment as described in the [Hallucination Lab installation guide](../../docs/getting-started/install.md). Have a working [AlphaFold 3 v3.0.3](https://github.com/google-deepmind/alphafold3/blob/v3.0.3/run_alphafold.py) installation and an authorized `af3.bin`. Both stages use the same parameters. This study skips MSA database searches.
+2. In a separate Python environment, install the dependencies for [LASErMPNN e70f2c6](https://github.com/polizzilab/LASErMPNN/tree/e70f2c6d765416f7e29d51bfd6d4e08496438878), Biopython and RDKit. Keep the checkout named `LASErMPNN` with `model_weights/laser_weights_0p1A_nothing_heldout.pt` inside. Inverse folding and geometry use the CPU.
+3. Substitute your local paths below. Skip the first two lines if you have already cloned this fork. Model weights are excluded from the checkout.
 
 ```bash
-python examples/trpr/run.py --check
-python examples/trpr/run.py --output runs/trpr/designed
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
+cd Hallucination-Lab
+HL_AF3_ENV=/path/to/af3_venv HL_WEIGHTS_PATH=/path/to/models/af3.bin bash install.sh
+cp examples/trpr/runtime.example.toml examples/trpr/runtime.local.toml
 ```
 
-Inspect `ready` and `message` before starting the second command. The calibrated WT [reference](data/provenance.json) ships with the example. The original design stage ran on a 32 GB RTX 5090. A 24 GB RTX 4090 ran out of memory during WT scoring. The `num_msa` field describes model capacity. Both A3M inputs are empty.
+Edit the six paths in `examples/trpr/runtime.local.toml`. Relative paths in the [example config](runtime.example.toml) start at the directory containing the TOML file. Git ignores the local copy.
 
-### 2. Refold WT and all 13 parents
-
-In the AF3 environment, set `AF3_RUNNER` to the local AF3 3.0.3 entry point and `AF3_MODEL_DIR` to the authorized parameter directory. The study used the following settings. The input JSON files already specify seeds 42, 137 and 2026.
+| Key | Location |
+| --- | --- |
+| `hl_python` | Hallucination Lab interpreter. Keep the default after the installation above |
+| `af3_python` | Python interpreter for AF3 inference |
+| `af3_runner` | AF3 `run_alphafold.py` file |
+| `af3_model_dir` | Directory containing `af3.bin` |
+| `laser_python` | Python interpreter for LASErMPNN and geometry |
+| `laser_root` | Pinned `LASErMPNN` checkout |
 
 ```bash
-python "$AF3_RUNNER" --input_dir="$PWD/runs/trpr/designed/af3_inputs" \
-  --output_dir="$PWD/runs/trpr/precursor_af3" --model_dir="$AF3_MODEL_DIR" \
-  --run_data_pipeline=false --num_diffusion_samples=5 --num_recycles=10 \
-  --flash_attention_implementation=triton --buckets=256
+python3.12 examples/trpr/pipeline.py --check
 ```
 
-### 3. Decode all parents
+The preflight checks paths, selected checksums, imports, AF3 input versions and flags, Hallucination Lab readiness and GPU visibility. A normal run performs the same checks automatically, then switches interpreters as needed. The preflight does not perform inference or measure peak GPU memory.
 
-Use the [LASErMPNN checkout used by the study](https://github.com/polizzilab/LASErMPNN/tree/e70f2c6d765416f7e29d51bfd6d4e08496438878) with its dependencies, Biopython and RDKit. Set `LASERMPNN_ROOT` to that repository directory, named `LASErMPNN`. The adapter checks the model source and checkpoint hashes. It uses the upstream `laser_weights_0p1A_nothing_heldout.pt` in the checkout’s `model_weights` directory.
+## What the command runs
+
+| Stage | Work |
+| --- | --- |
+| 1. Design | Use the [two-state loss](loss.py) and WT control to generate 13 parents |
+| 2. Precursor AF3 | Predict WT and all parents without ligand, with L-tryptophan and with melatonin |
+| 3. Inverse folding | Run [paired LASErMPNN](inverse/run.py) on every parent, record draws and deduplicate |
+| 4. Final AF3 | Predict the three states again for WT and every distinct product |
+| 5. Geometry | Rank by increasing 3D error against the WT apo → L-tryptophan motion predicted in this run |
+| 6. DNA cofolding | Select up to six lowest-error products. Model DNA in both states, with and without L-tryptophan for WT or melatonin for the products. Use 12 seeds and five models per seed per state |
+| 7. Report | [Average](dna_scores.py) the bidirectional ipTM values for the four protein–DNA pairs. Rank products by the mean of 12 paired differences between bound and apo seed medians |
+
+## Monitor or resume
 
 ```bash
-python examples/trpr/inverse/run.py runs/trpr --lasermpnn "$LASERMPNN_ROOT"
+python3.12 examples/trpr/pipeline.py --status
+python3.12 examples/trpr/pipeline.py --resume
 ```
 
-The recorded run used CPU decoding. The adapter applies the study’s symmetric sampling change in memory without editing the upstream checkout. Add `--verify-only` to check an existing study. The product count can vary with model outputs. The registry retains one ID per distinct decoded sequence and records duplicate draws.
+The default output is `runs/trpr/`. Choose a new `--output` directory for a separate run. Pass the same custom directory to status and resume. Use `--config` for a different TOML file.
 
-### 4. Refold products and compare with WT
+Status shows the last recorded stage. During AF3, `ranking_files` counts files written so far. Resume checks the run identity and recorded outputs of completed stages. Within an interrupted AF3 stage it validates each case, reuses complete cases and reruns missing or invalid ones. Other interrupted stages restart at their beginning. Partial outputs are moved to `interrupted/`. Changed outputs from a completed stage stop the run.
 
-Return to the AF3 environment for the first command. The evaluator uses NumPy and Biopython. The original run reused three matching WT cases between stages. The commands below include all three WT cases in each run so no external archive is required.
+## Read the results
 
-```bash
-python "$AF3_RUNNER" --input_dir="$PWD/runs/trpr/inverse/af3_inputs" \
-  --output_dir="$PWD/runs/trpr/final_af3" --model_dir="$AF3_MODEL_DIR" \
-  --run_data_pipeline=false --num_diffusion_samples=5 --num_recycles=10 \
-  --flash_attention_implementation=triton --buckets=256
-python examples/trpr/refold.py evaluate runs/trpr/inverse --predictions runs/trpr/final_af3
-```
+| File under `runs/trpr/` | Contents |
+| --- | --- |
+| `results/summary.json` | Product count, geometry leader, largest mean DNA ipTM gain and WT baseline |
+| `results/geometry.csv` and `inverse/products.json` | Geometry ranks and product sequences |
+| `results/comparison.csv` and `results/wt.csv` | DNA gain ranking and WT reference |
+| `results/paired.csv` and `results/leading-pairs.csv` | Per-seed differences for all cases and the WT versus highest-gain comparison |
+| `results/models.csv` and `dna_af3/` | Per-model chain-pair scores and native AF3 output |
 
-See `runs/trpr/inverse/af3_evaluation/ranking.csv` for final geometry ranks. The separate [DNA comparison](../../case-studies/trpr/sources.md) uses 12 seeds. The figure checker reproduces it from archived chain-pair scores without submitting predictions.
+ipTM measures predicted interface confidence. Both ligand and template change between states, so a change cannot isolate the ligand’s effect or establish DNA affinity.
 
-**AlphaFold 3 output** is subject to the included [Output Terms of Use](TERMS_OF_USE.md) and [binding notice](Legally%20Binding%20Terms%20of%20Use.txt). Cite [Abramson et al. (2024)](https://doi.org/10.1038/s41586-024-07487-w).
+To check the published figures with the Python standard library alone, run `python3.12 examples/trpr/pipeline.py --verify-archive`. The new entry point was tested by replaying archived outputs. Fresh GPU inference from a clean clone remains unverified. See the [verification record](verification.md).
+
+AlphaFold 3 output is subject to the [Output Terms of Use](TERMS_OF_USE.md) and [binding notice](Legally%20Binding%20Terms%20of%20Use.txt). Cite [Abramson et al. (2024)](https://doi.org/10.1038/s41586-024-07487-w).

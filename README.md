@@ -8,6 +8,16 @@ Can melatonin trigger the motion that L-tryptophan normally induces in **TrpR**?
 
 [Run the example](examples/trpr/README.md) · [Loss and geometry equations](examples/trpr/method.md) · [All 37 designs](case-studies/trpr/data/slide-09.csv) · [Six-design DNA comparison](case-studies/trpr/data/dna-top-six.csv)
 
+## Run the TrpR study
+
+Follow the [one-time setup](examples/trpr/README.md#one-time-setup) to configure Hallucination Lab, AlphaFold 3 and LASErMPNN. One command runs design, paired inverse folding, AF3 refolding, geometry ranking and DNA cofolding with WT and the top six products from your run.
+
+```bash
+python3.12 examples/trpr/pipeline.py
+```
+
+Read `runs/trpr/results/summary.json` first. Use `--status` to inspect progress or `--resume` to continue an interrupted run. To check the [published data](examples/trpr/verification.md) without weights, use `--verify-archive`.
+
 ## Presentation
 
 [Motivation](#motivation) · [Design](#design) · [Results](#results) · [Paired scores by seed](case-studies/trpr/data/slide-10.csv)
@@ -75,7 +85,7 @@ All seven tasks and the Python API share one environment. Running designs requir
 Replace the example paths and run the commands below, or copy the **AI prompt** into an assistant with terminal access.
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv \
   HL_WEIGHTS_PATH=/path/to/af3.bin \
@@ -90,7 +100,7 @@ hl doctor
 ```text
 Install Hallucination Lab and check readiness without running a design task.
 Check Linux, uv, Python 3.12, the NVIDIA driver, and GPU availability. Reuse a
-local checkout or clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+local checkout or clone https://github.com/MinatoooKira/Hallucination-Lab.git
 
 If .venv exists, activate it and run `hl doctor --json`. If `status` is Ready,
 reuse it. For static checks only, skip both resource paths. Otherwise verify

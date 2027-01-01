@@ -8,6 +8,16 @@
 
 [运行案例](examples/trpr/README.zh-CN.md) · [损失函数与几何公式](examples/trpr/method.md) · [37 条设计的指标](case-studies/trpr/data/slide-09.csv) · [前六名的 DNA 对比](case-studies/trpr/data/dna-top-six.csv)
 
+## 运行 TrpR 案例
+
+按[首次配置指南](examples/trpr/README.zh-CN.md#首次配置)设置 Hallucination Lab、AlphaFold 3 和 LASErMPNN。下面一条命令会完成设计、双态逆折叠、AF3 复折叠和几何排名，并对本轮前六名与 WT 进行 DNA 共折叠。
+
+```bash
+python3.12 examples/trpr/pipeline.py
+```
+
+完成后先看 `runs/trpr/results/summary.json`。追加 `--status` 查询进度，追加 `--resume` 恢复中断的运行。仅核对[历史图表](examples/trpr/verification.md)可用 `--verify-archive`，无需权重。
+
 ## 完整演示
 
 [研究背景](#研究背景) · [设计方法](#设计方法) · [预测结果](#预测结果) · [逐种子配对数据](case-studies/trpr/data/slide-10.csv)
@@ -75,7 +85,7 @@ Hallucination Lab 通过对 AlphaFold 3 预测的距离分布进行反向传播�
 将下方命令中的示意路径替换为本机路径后运行，或把折叠的 **AI 提示词**发给能操作终端的助手。
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv \
   HL_WEIGHTS_PATH=/path/to/af3.bin \
@@ -90,7 +100,7 @@ hl doctor
 ```text
 安装 Hallucination Lab 并检查环境，不要启动设计任务。
 检查 Linux、uv、Python 3.12、NVIDIA 驱动和 GPU。优先复用本地仓库，否则克隆
-https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+https://github.com/MinatoooKira/Hallucination-Lab.git
 
 已有 .venv 时先激活并运行 `hl doctor --json`，若 `status` 为 Ready 直接复用。
 仅静态检查配置时跳过资源路径。完整安装时核对 GPU、HL_AF3_ENV 和 HL_WEIGHTS_PATH，

@@ -85,4 +85,8 @@ $$E_{3D}=0.30\,\mathrm{mean}_{s=A,B}\left(\frac{\theta_s}{\theta_s^{WT}}-1\right
 
 The reference frame uses the 3WRP crystal core. The state transition is derived from WT AF3 predictions. Ranking uses E₃D in ascending order. Per-seed results accompany the ensemble summary. The ligand-design loss and this coordinate metric are distinct quantities.
 
-AF3 refolding assesses predicted structural consistency. The later DNA cofolding study and experimental ligand response are separate stages. The [study archive](../../case-studies/trpr/README.md) records the existing DNA results.
+## DNA cofolding
+
+After ranking, the [pipeline](pipeline.py) selects the six lowest E₃D values, or all products if fewer than six remain. The [DNA stage](cofold.py) adds the [1TRO operator](data/operator.json) to both states of each selected product and WT. Protein chains A and B and DNA chains C and D are present in both states. The ligand-bound state adds E and F. Templates follow the protein-only predictions. The WT pair uses L-tryptophan and the product pairs use melatonin.
+
+For each model the [scorer](dna_scores.py) averages each of AC, AD, BC and BD in both directions, then averages the four values. For each of 12 seeds it subtracts the apo median from the bound median over five models per state. The mean paired change determines the separate DNA ranking. The [recorded results](../../case-studies/trpr/README.md) illustrate why both the baseline and the change matter. The template changes with ligand state and ipTM describes prediction confidence, so the comparison cannot establish a change in affinity.

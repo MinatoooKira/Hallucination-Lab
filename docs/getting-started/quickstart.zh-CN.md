@@ -7,7 +7,7 @@
 需要 Linux、NVIDIA GPU、Python 3.12 的 AlphaFold 3 环境及已授权权重。前置要求和手动选项见[安装与自检](install.zh-CN.md)。
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv HL_WEIGHTS_PATH=/path/to/af3.bin bash install.sh
 source .venv/bin/activate
@@ -19,7 +19,7 @@ hl doctor
 
 ```text
 安装 Hallucination Lab，不要启动设计任务。优先复用本地仓库，否则克隆
-https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+https://github.com/MinatoooKira/Hallucination-Lab.git
 已有 .venv 时先激活并运行 `hl doctor --json`，若 `status` 为 Ready 直接复用。
 否则核对 HL_AF3_ENV 和 HL_WEIGHTS_PATH，只问缺少的路径。不满足条件则停止说明，
 满足则运行 `bash install.sh` 并复检，回报 `status`、`native`/`cuda` 和 `message`。

@@ -7,7 +7,7 @@ Install Hallucination Lab, preview a bundled example, run it on a GPU, and read 
 Requires Linux, an NVIDIA GPU, a Python 3.12 AlphaFold 3 environment, and authorized weights. See [Installation](install.md) for prerequisites and manual options.
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv HL_WEIGHTS_PATH=/path/to/af3.bin bash install.sh
 source .venv/bin/activate
@@ -19,7 +19,7 @@ hl doctor
 
 ```text
 Install Hallucination Lab without starting a run. Reuse a local checkout or
-clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+clone https://github.com/MinatoooKira/Hallucination-Lab.git
 If .venv exists, activate it and run `hl doctor --json` first. If `status` is
 Ready, reuse it. Otherwise check HL_AF3_ENV and HL_WEIGHTS_PATH, ask only for
 missing paths, stop if incompatible, or run `bash install.sh`. Report `status`,

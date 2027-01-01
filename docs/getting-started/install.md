@@ -7,7 +7,7 @@ Running designs requires Linux (x86-64), an NVIDIA GPU, [`uv`](https://docs.astr
 Already have a checkout? Start in the repository root and skip the first two lines. Already have `.venv`? Try the last two lines first.
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv HL_WEIGHTS_PATH=/path/to/af3.bin bash install.sh
 source .venv/bin/activate
@@ -20,7 +20,7 @@ hl doctor
 ```text
 Install Hallucination Lab without running any design task.
 Check Linux, uv, Python 3.12, the NVIDIA driver, and GPU availability. Reuse a
-local checkout or clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+local checkout or clone https://github.com/MinatoooKira/Hallucination-Lab.git
 
 If .venv exists, activate it and run `hl doctor --json`. If `status` is Ready,
 reuse it. For static checks only, skip both resource paths. Otherwise verify

@@ -1,0 +1,11 @@
+{
+  "source": "PDB 1TRO",
+  "dna": {
+    "id": [
+      "C",
+      "D"
+    ],
+    "sequence": "TGTACTAGTTAACTAGTAC",
+    "modifications": []
+  }
+}

@@ -18,6 +18,6 @@ For custom extensions, lower-level batch queues, or the in-memory Python API, se
 
 ## TrpR transcription factor example
 
-[TrpR pocket design for melatonin](https://github.com/MinatoooKira/Hallucination-Lab/tree/main/examples/trpr) uses native templates without external MSAs, a two-state objective, paired LASErMPNN inverse folding and AF3 geometry scoring against matched wild type.
+[TrpR pocket design for melatonin](https://github.com/MinatoooKira/Hallucination-Lab/tree/main/examples/trpr) uses native templates without external MSAs, a two-state objective, paired LASErMPNN inverse folding and AF3 geometry scoring against matched wild type. One command also compares WT and the top six products by DNA cofolding.
 
 [Quickstart](../docs/getting-started/quickstart.md) · [Inputs](../docs/user-guide/inputs.md) · [Running](../docs/user-guide/running.md) · [Results](../docs/user-guide/results.md) · [Documentation](../docs/README.md) · [简体中文](README.zh-CN.md)

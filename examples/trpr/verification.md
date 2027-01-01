@@ -17,13 +17,19 @@ The public checkout targets Hallucination Lab 2.0.1. Packaging replaced cluster-
 - Evaluation of the 1,710 saved final models recovered the same 37 ranks. All 304 aggregate and seed-specific metric rows agreed to within 10⁻¹⁰. See [numerical differences](data/geometry_regression.json).
 - The [DNA calculation](dna_scores.py) reproduced the four chain-pair averages from the 840 AF3 summaries. The public tables contain only scores, with no private file paths or model weights.
 
-The release checks used archived predictions. They did not rerun GPU inference or resample LASErMPNN. Model-dependent steps require the corresponding runtime and weights.
+## One-command runner
+
+We applied the release files to a clean clone, installed the package into a fresh Python 3.12 environment and replayed the seven orchestration stages using saved model outputs. The replay substituted archived results for design, decoding and inference. The runner prepared inputs, validated outputs, evaluated geometry and regenerated reports. All 14 DNA requests matched the original inputs. The 37 geometry ranks, six DNA gain ranks, 840 model scores and 24 plotted paired changes matched the published records.
+
+We simulated an interruption during the third DNA request. Resume kept two validated cases and requested only the remaining 12. The replay used the private study archive. The portable checks below work without that archive.
+
+We have not run fresh GPU inference or resampled LASErMPNN with the new entry point. The study measurements above come from the earlier staged run. A new run may produce different products, counts and rankings.
 
 ## Portable checks
 
 ```bash
-python case-studies/trpr/check_figures.py
-python -m pytest -q tests/test_trpr_example.py tests/test_trpr_archive.py
+python3.12 examples/trpr/pipeline.py --verify-archive
+python3.12 -m pytest -q tests/test_trpr*.py tests/test_example_configs.py -rs
 ```
 
-The first command uses only the Python standard library. The tests require the Hallucination Lab dependencies and pytest. They check the template mapping, WT motion calibration, objective, finite-difference gradient, sequence registry, missing data handling, geometry invariance and published scores. The software fixtures do not produce study measurements.
+The first command uses only the Python standard library. The tests use the Hallucination Lab dependencies, Biopython and pytest. The optional AF3 import check skips on systems without AlphaFold 3. They check the template mapping, WT motion calibration, objective, finite-difference gradient, sequence registry, missing data handling, geometry invariance and published scores. The software fixtures do not produce study measurements.

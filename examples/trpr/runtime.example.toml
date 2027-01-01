@@ -1,0 +1,9 @@
+# Copy to runtime.local.toml in this directory and edit the paths.
+# Relative paths start in the directory containing the TOML file.
+# Use absolute paths for environments outside this checkout.
+hl_python = "../../.venv/bin/python"
+af3_python = "/path/to/af3/bin/python"
+af3_runner = "/path/to/alphafold3/run_alphafold.py"
+af3_model_dir = "/path/to/directory-containing-af3.bin"
+laser_python = "/path/to/laser/bin/python"
+laser_root = "/path/to/LASErMPNN"

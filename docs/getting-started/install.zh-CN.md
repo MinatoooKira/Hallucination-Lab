@@ -7,7 +7,7 @@
 已有本地仓库时，进入仓库根目录跳过前两行。已有 `.venv` 时，先运行最后两行检查。
 
 ```bash
-git clone https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+git clone https://github.com/MinatoooKira/Hallucination-Lab.git
 cd Hallucination-Lab
 HL_AF3_ENV=/path/to/af3_venv HL_WEIGHTS_PATH=/path/to/af3.bin bash install.sh
 source .venv/bin/activate
@@ -20,7 +20,7 @@ hl doctor
 ```text
 安装 Hallucination Lab 并检查环境，不要启动设计任务。
 检查 Linux、uv、Python 3.12、NVIDIA 驱动和 GPU。优先复用本地仓库，否则克隆
-https://github.com/Terry-Wang-Lynx/Hallucination-Lab.git
+https://github.com/MinatoooKira/Hallucination-Lab.git
 
 已有 .venv 时先激活并运行 `hl doctor --json`，若 `status` 为 Ready 直接复用。
 仅静态检查配置时跳过资源路径。完整安装时核对 GPU、HL_AF3_ENV 和 HL_WEIGHTS_PATH，

@@ -49,3 +49,6 @@ dist/
 /node_modules/
 /.vitepress/cache/
 /.vitepress/.temp/
+
+# TrpR environment paths remain local
+/examples/trpr/runtime.local.toml
