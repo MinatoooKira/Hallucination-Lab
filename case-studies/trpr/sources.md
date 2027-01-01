@@ -1,26 +1,22 @@
-# Figure data and provenance
+# Figure sources and calculations
 
 [Study](README.md) · [中文研究记录](study.zh-CN.md) · [Presentation](../../README.md#presentation)
 
-The 12 PNG files in [slides](slides) are full-resolution exports of the presentation. All figures use local files so the presentation remains readable without a Figma account.
+This chapter contains ten 1920 × 1080 PNG exports. The [checksums](data/slides.sha256) identify the exact files shown in both READMEs. The slides, chart data and validation script work without Figma access.
 
-## Tables behind the figures
+| Slides | Source |
+| --- | --- |
+| [1](slides/01.png)–[3](slides/03.png) | Predicted TrpR pocket and melatonin. The receptor illustration uses [PDB 7VGY](https://www.rcsb.org/structure/7VGY). Background reading covers the [GPCR reporter](https://doi.org/10.1038/s41598-024-68633-y), [yeast melatonin production](https://pubmed.ncbi.nlm.nih.gov/26710256/) and [transcription factor biosensors](https://doi.org/10.3389/fbioe.2021.635265). |
+| [4](slides/04.png) | The WT reference comes from matched AF3 predictions without DNA. [3WRP](https://www.rcsb.org/structure/3WRP) and [1WRP](https://www.rcsb.org/structure/1WRP) supply the protein templates. |
+| [5](slides/05.png)–[6](slides/06.png) | The [SBP example](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/tree/a69e7f7adf415a1d90ea5bfaab21970af1148460/examples/sbp) inspired the [TrpR loss](../../examples/trpr/method.md). The v1/v2 control comparison illustrates how the loss was selected. The [WT calibration](../../examples/trpr/data/provenance.json) records the distributions used for this cohort. |
+| [7](slides/07.png) | [Run counts](../../examples/trpr/data/release_validation.json) and [inverse-folding code](../../examples/trpr/inverse/). |
+| [8](slides/08.png) | Mean arm coordinates after symmetry-aware core alignment. Representative ligand coordinates are from WT with L-Trp (seed 2026, sample 2) and TRP-L20 with melatonin (seed 137, sample 0). |
+| [9](slides/09.png) | [All 37 designs](data/slide-09.csv). The figure highlights ranks 1–6, 9, 33, 32 and 37. The complete table is sorted by 3D error. |
+| [10](slides/10.png) | Operator DNA from [1TRO](https://www.rcsb.org/structure/1TRO). Shown are WT with L-Trp (seed 3106, sample 4) and TRP-L20 with melatonin (seed 3106, sample 0). The [24 pairs](data/slide-10.csv) are ensemble summaries across all seeds. |
 
-| Figure | Data | What each row represents |
-| --- | --- | --- |
-| [10](slides/10.png) | [3D error and motion projection](data/slide-10.csv) | One of the six lowest-error variants or four examples of extreme projections. Rank is among all 84 variants. |
-| [11](slides/11.png) | [Rotation by seed](data/slide-11.csv) | One seed, the two rotations in degrees, their absolute difference and D074’s rank when that seed is omitted. |
-| [12](slides/12.png) | [Protein–DNA ipTM by seed](data/slide-12.csv) | One seed and two comparisons. Each delta is the score with the indicated ligand minus the score without a small molecule. All four conditions contain DNA. |
+[Chain-pair scores](data/dna-models.csv) give the bidirectional averages for AC, AD, BC and BD, with two protein chains A/B and two DNA chains C/D. The [analysis code](../../examples/trpr/dna_scores.py) averages these four terms per model and takes the median across five models per seed and state. Each paired change is the bound score minus the apo score for that seed. The [six-design comparison](data/dna-top-six.csv) ranks the mean of the 12 changes. State values in the figure are medians of 12 seed medians.
 
-To check the reported gaps and paired gains from these CSV files, run `python3 check_figures.py` in this directory. The check uses the Python standard library and the archived numbers. It does not invoke a prediction model.
-
-## Figure sources
-
-- **Slides 1–3.** The D074 rendering and the melatonin molecule come from the project’s AlphaFold 3 predictions. The receptor illustration uses [PDB 7VGY](https://www.rcsb.org/structure/7VGY). Background reading includes a [yeast melatonin sensor](https://doi.org/10.1038/s41598-024-68633-y), [melatonin production in yeast](https://pubmed.ncbi.nlm.nih.gov/26710256/) and a [review of transcription factor biosensors](https://doi.org/10.3389/fbioe.2021.635265).
-- **Slide 4.** [TrpR structure](https://pubmed.ncbi.nlm.nih.gov/3903514/) and the [TrpR–DNA complex](https://pubmed.ncbi.nlm.nih.gov/8176748/) provide biological context. The angle on the slide comes from the AF3 ensemble. The illustrations show individual predictions near the median helix spacing.
-- **Slides 5–7.** The [Hallucination Lab SBP example](https://github.com/Terry-Wang-Lynx/Hallucination-Lab/tree/a69e7f7adf415a1d90ea5bfaab21970af1148460/examples/sbp) provided the two-state framework. The open and closed ribose-binding protein illustrations use [PDB 1URP](https://www.rcsb.org/structure/1URP) and [PDB 2DRI](https://www.rcsb.org/structure/2DRI). The revised TrpR score is labeled v2 in the talk.
-- **Slides 8–11.** The project aligned the predicted structures on the dimer core and accounted for symmetry before averaging the backbone coordinates. Slide 9 shows the mean arm structures with representative ligand coordinates from wild type (seed 3106, sample 4) and D074 (seed 3102, sample 4). The reported angles use both arms. Models for this comparison did not contain DNA.
-- **Slide 12.** The operator DNA came from [PDB 1TRO](https://www.rcsb.org/structure/1TRO). Both cofolded structures are AF3 predictions. The figure shows wild type with L-tryptophan (seed 3102, sample 1) and D074 with melatonin (seed 3104, sample 0). Their interface scores match the group medians. The figure uses a common view and scale.
+Run `python case-studies/trpr/check_figures.py` from the repository root to verify the slide checksums, geometric terms, ordering and paired scores with the Python standard library.
 
 ## Attribution and terms
 

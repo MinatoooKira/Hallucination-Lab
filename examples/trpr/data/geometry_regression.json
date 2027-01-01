@@ -1,11 +1,32 @@
 {
-  "model_count": 225,
-  "metric_rows": 40,
-  "matched": true,
-  "maximum_absolute_difference": {
-    "error_3d": 0.0,
-    "angle_deg": 0.0,
-    "q": 0.0,
-    "motion_term": 0.0
-  }
+  "all_metrics": {
+    "rows": 304,
+    "max_abs_difference": {
+      "error_3d": 2.4158453015843406e-13,
+      "angle_deg": 4.3520742565306136e-13,
+      "target_angle_deg": 1.0302869668521453e-13,
+      "q": 1.4765966227514582e-14,
+      "angle_term": 7.815970093361102e-13,
+      "motion_term": 1.5631940186722204e-13,
+      "apo_term": 2.1094237467877974e-15,
+      "holo_term": 1.8474111129762605e-13,
+      "off_axis_term": 1.5631940186722204e-13
+    }
+  },
+  "ranking": {
+    "rows": 37,
+    "max_abs_difference": {
+      "error_3d": 1.9184653865522705e-13,
+      "angle_deg": 2.318145675417327e-13,
+      "target_angle_deg": 7.815970093361102e-14,
+      "q": 6.439293542825908e-15,
+      "angle_term": 5.542233338928781e-13,
+      "motion_term": 7.105427357601002e-14,
+      "apo_term": 7.771561172376096e-16,
+      "holo_term": 7.105427357601002e-14,
+      "off_axis_term": 7.105427357601002e-14
+    }
+  },
+  "model_count": 1710,
+  "matched": true
 }

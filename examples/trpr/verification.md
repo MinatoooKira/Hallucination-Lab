@@ -1,27 +1,29 @@
-# Verification of the runnable example
+# TrpR verification record
 
-The example ports the original study code into a self-contained directory using Hallucination Lab's public Python API.
+[Example](README.md) · [Method](method.md) · [Figure checks](../../case-studies/trpr/check_figures.py)
 
-| Check | Evidence |
-| --- | --- |
-| Objective preservation | `loss.py` differs from the validated historical source only in its local resource-directory definition |
-| Data identity | SHA-256 digests for the reference, WT, MSA and crystal are recorded in `data/provenance.json` |
-| Software checks | 42 tests passed across the TrpR, command and saved-result test modules. Numerical checks include reversed motion, finite-difference derivatives, ligand atom mapping and coordinate invariance |
-| Result handling | Tests verify complete AF3 sample requirements, query substitution and preservation of alignment backgrounds |
-| Packaging | Source distribution and wheel build successfully |
+## What ran in the study
 
-The prior study validated the complete native model backward pass under Hallucination Lab 2.0.0. That historical run checked all 10 shared pocket positions and measured a prior-gradient relative error of approximately 1.62 × 10⁻⁷. Its metadata is retained in `data/provenance.json`.
+[Run counts](data/release_validation.json) come from the completed Hallucination Lab 2.0.0 study. The design step passed the WT gradient control. The relative error against the analytic prior was 1.62 × 10⁻⁷. The native callback recorded both templates and a query-only alignment. The analysis used template-conditioned WT prediction shifts for the motion reference. [Calibration provenance](data/provenance.json) records the reference and input hashes.
 
-The archived-model regression re-read 225 existing AF3 mmCIF structures and recomputed 40 ensemble and matched-seed metric rows. Maximum absolute differences from the original records were exactly zero for 3D error, rotation angle, projection q and motion-vector error. Numerical test tensors are software fixtures. The archived-model regression uses the original predictions.
+All 13 parents underwent paired CPU LASErMPNN decoding after precursor AF3. The 76 draws yielded 37 distinct non-WT products. The two AF3 stages counted 630 and 1,710 models respectively. Both counts include the same 45 WT models. The separate DNA study scored 840 predictions.
 
-## Compatibility from 2.0.0 to 2.0.1
+## What was replayed for this release
 
-The upstream comparison from `a69e7f7` to `ff08e6d` changes recovery, reference parsing and accelerated CUDA pullback handling. The loss callback interface, native core backward implementation, optimizer, configuration defaults and dependency versions are unchanged. This example uses native JAX, frozen reference arrays and fresh runs. The existing 84-candidate study remains attributed to its original software version.
+The public checkout targets Hallucination Lab 2.0.1. Packaging replaced cluster-specific locations with paths relative to the example and an explicit LASErMPNN checkout. The following checks used the completed study archive.
 
-## Release GPU run
+- All 42 precursor requests and all 114 final requests matched the original parsed AF3 inputs.
+- Both inverse-folding input structures were prepared for each parent. Verification checked the 76 saved decoding records against their sequence indices, parent IDs, source hashes and duplicate flags.
+- Evaluation of the 1,710 saved final models recovered the same 37 ranks. All 304 aggregate and seed-specific metric rows agreed to within 10⁻¹⁰. See [numerical differences](data/geometry_regression.json).
+- The [DNA calculation](dna_scores.py) reproduced the four chain-pair averages from the 840 AF3 summaries. The public tables contain only scores, with no private file paths or model weights.
 
-Hallucination Lab 2.0.1 completed the full example on one NVIDIA GeForce RTX 5090 with the native JAX backend. Both WT backward checks passed, all 13 candidates received discrete scores, the top four sequences were exported, and all 15 AF3 inputs were generated. The prior-gradient relative error was 1.71e-07. Machine-readable measurements are in [release_validation.json](data/release_validation.json).
+The release checks used archived predictions. They did not rerun GPU inference or resample LASErMPNN. Model-dependent steps require the corresponding runtime and weights.
 
-A preliminary run on a 24 GB RTX 4090 exhausted GPU memory under the unchanged 10-recycle protocol. The working configuration uses 32 GB VRAM. The local software suite has 42 passing tests. Documentation, source archive and wheel builds also passed. Fresh source-archive extraction passed the static input check.
+## Portable checks
 
-This release test stopped after generating AF3 inputs. It did not launch a new AF3 prediction cohort. The evaluator was separately validated against the 225 archived structures described above.
+```bash
+python case-studies/trpr/check_figures.py
+python -m pytest -q tests/test_trpr_example.py tests/test_trpr_archive.py
+```
+
+The first command uses only the Python standard library. The tests require the Hallucination Lab dependencies and pytest. They check the template mapping, WT motion calibration, objective, finite-difference gradient, sequence registry, missing data handling, geometry invariance and published scores. The software fixtures do not produce study measurements.

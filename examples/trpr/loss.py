@@ -43,8 +43,13 @@ def check_reference(d):
         raise ValueError("Invalid motion weights")
     if int(d["balanced"]) != 1:
         raise ValueError("Need v2.1 balanced reference")
+    if str(d.get("motion_reference", "")) != "predicted_WT_apo_to_Trp":
+        raise ValueError("Need matched WT prediction reference")
+    direction = d["motion_direction"]
+    if direction.shape != shift.shape or not np.array_equal(direction, np.sign(shift)):
+        raise ValueError("Motion direction must come from WT predicted shift")
     for sign in (-1, 1):
-        group = (np.sign(d["on"] - d["apo"]) == sign) & (wm > 0)
+        group = (direction == sign) & (wm > 0)
         if (
             group.sum() < 3
             or not np.all(shift[group] * sign > 0)

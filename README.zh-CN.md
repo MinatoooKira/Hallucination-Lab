@@ -1,59 +1,46 @@
-<h1 align="center">改造转录因子 TrpR，探索褪黑素传感</h1>
+<h1 align="center">改造转录因子，探索通用小分子传感</h1>
 
-<p align="center"><a href="case-studies/trpr/study.zh-CN.md">研究方案与数据</a> · <a href="#完整演示">全部 12 页</a> · <a href="README.md">English</a> · <a href="#设计任务">Hallucination Lab 使用指南</a></p>
+<p align="center"><a href="#完整演示">全部 10 页</a> · <a href="case-studies/trpr/study.zh-CN.md">研究与数据</a> · <a href="examples/trpr/README.zh-CN.md">方法与代码</a> · <a href="README.md">English</a> · <a href="#设计任务">Hallucination Lab 使用指南</a></p>
 
-换一种小分子，转录因子还能做出原来的动作吗？我们从 [Hallucination Lab](https://github.com/Terry-Wang-Lynx/Hallucination-Lab) 的双态设计案例出发，研究色氨酸阻遏蛋白 **TrpR** 在褪黑素存在时，能否重现天然的 DNA 识别臂运动。
+褪黑素能否让色氨酸阻遏蛋白 **TrpR** 做出与天然配体 L-色氨酸相似的动作？我们沿用 [Hallucination Lab](https://github.com/Terry-Wang-Lynx/Hallucination-Lab) 的双态设计思路，使用天然结构模板，不引入外部 MSA。13 个亲本全部经过 LASErMPNN 双态逆折叠，得到 **37 条不同的最终设计**。
 
-在 **84 种变体**中，**TRP-D074** 的预测运动最接近天然参照。AlphaFold 3 预测，D074 加入褪黑素后的转角为 **12.58°**，野生型加入 L-色氨酸后为 **12.16°**。两组蛋白与 DNA 界面的置信度都只略有上升。褪黑素能否真正增强 DNA 结合，还需要实验验证。
+**TRP-L10** 的三维误差最低。**TRP-L20** 的三维误差排名第二，在前六名的 DNA 共折叠对比中，蛋白与 DNA 界面 ipTM 平均增幅最大。加入褪黑素时，TRP-L20 的预测转角为 **13.92°**，野生型加入 L-色氨酸时为 **14.17°**。DNA 亲和力是否提高仍需实验验证。
 
-## 运行 TrpR 设计案例
-
-[完整运行说明](examples/trpr/README.zh-CN.md) · [loss 公式](examples/trpr/method.md)
-
-案例包含原研究的双态可微 loss、序列反传、13 条小批量候选生成、离散排榜和 AF3 验收脚本。激活已安装 AF3 的 Hallucination Lab 环境，在分配的一张 GPU 上运行。
-
-```bash
-python examples/trpr/run.py --check
-python examples/trpr/run.py
-```
+[运行案例](examples/trpr/README.zh-CN.md) · [损失函数与几何公式](examples/trpr/method.md) · [37 条设计的指标](case-studies/trpr/data/slide-09.csv) · [前六名的 DNA 对比](case-studies/trpr/data/dna-top-six.csv)
 
 ## 完整演示
 
-[研究背景](#研究背景) · [设计方法](#设计方法) · [预测结果](#预测结果) · [逐种子数据](case-studies/trpr/data/slide-12.csv)
+[研究背景](#研究背景) · [设计方法](#设计方法) · [预测结果](#预测结果) · [逐种子配对数据](case-studies/trpr/data/slide-10.csv)
 
 > **AlphaFold 3 输出说明** · 对齐、平均和渲染后的预测结构及其衍生分数适用[输出使用条款](case-studies/trpr/TERMS_OF_USE.md)与[使用声明](case-studies/trpr/Legally%20Binding%20Terms%20of%20Use.txt)。模型论文见 [Abramson 等，Nature，2024](https://doi.org/10.1038/s41586-024-07487-w)。
 
 ### 研究背景
 
-![01 / 12 · TrpR 与褪黑素的结构示意](case-studies/trpr/slides/01.png)
+![01 / 10 · 改造转录因子，探索通用小分子传感](case-studies/trpr/slides/01.png)
 
-![02 / 12 · 已发表的酵母 GPCR 传感器与拟议的可溶性 TrpR 方案](case-studies/trpr/slides/02.png)
+![02 / 10 · 酵母中的膜受体信号通路与拟议的可溶性 TrpR 报告系统](case-studies/trpr/slides/02.png)
 
-![03 / 12 · 设想的应用包括筛选生产菌株、调控代谢与监测中间体](case-studies/trpr/slides/03.png)
+![03 / 10 · 筛选高产菌株、调节代谢通路和监测药物中间体](case-studies/trpr/slides/03.png)
 
-![04 / 12 · 野生型 TrpR 加入色氨酸前后的预测构象，转角为 12.16°](case-studies/trpr/slides/04.png)
+![04 / 10 · 野生型 TrpR 加入色氨酸后的预测转角为 14.17°](case-studies/trpr/slides/04.png)
 
 ### 设计方法
 
-![05 / 12 · 从溶质结合蛋白到转录因子，双态设计要解决的问题发生了什么变化](case-studies/trpr/slides/05.png)
+![05 / 10 · v2 损失函数的六个分项及权重](case-studies/trpr/slides/05.png)
 
-![06 / 12 · TrpR 损失函数的六个分项及权重](case-studies/trpr/slides/06.png)
+![06 / 10 · 两版损失函数对天然转变和静止对照的评分](case-studies/trpr/slides/06.png)
 
-![07 / 12 · 用天然转变和无变化对照比较两版评分](case-studies/trpr/slides/07.png)
+![07 / 10 · 37 个逆折叠产物、三种状态，每种状态 15 个 AF3 模型](case-studies/trpr/slides/07.png)
 
 ### 预测结果
 
-![08 / 12 · 84 种变体，每种有三个条件，每个条件 60 个模型](case-studies/trpr/slides/08.png)
+![08 / 10 · TRP-L20 加褪黑素与野生型加色氨酸的预测转角相差 0.25°](case-studies/trpr/slides/08.png)
 
-![09 / 12 · 野生型加色氨酸与 D074 加褪黑素的预测转角分别为 12.16° 和 12.58°](case-studies/trpr/slides/09.png)
+![09 / 10 · 按三维误差排名的前六名与四个对照，以及运动投影 q](case-studies/trpr/slides/09.png)
 
-![10 / 12 · 按三维误差排序的前六名和四个投影极端的对照](case-studies/trpr/slides/10.png)
+![10 / 10 · 野生型和 TRP-L20 的蛋白与 DNA 界面 ipTM 均在 12 个配对种子中上升](case-studies/trpr/slides/10.png)
 
-![11 / 12 · 12 个种子中，转角绝对差的中位数为 0.65°](case-studies/trpr/slides/11.png)
-
-![12 / 12 · 两组二聚体与 DNA 的预测复合物和全部 24 条配对连线。两组 ipTM 的平均增幅都约为 0.04。](case-studies/trpr/slides/12.png)
-
-[研究记录与图源](case-studies/trpr/study.zh-CN.md) · [返回演示](#完整演示)
+[图表来源](case-studies/trpr/sources.md) · [返回演示](#完整演示)
 
 ---
 

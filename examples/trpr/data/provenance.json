@@ -3,26 +3,59 @@
   "example_test_target": "2.0.1",
   "objective_label": "v2",
   "internal_objective_revision": "v2.1",
-  "reference_sha256": "e4bbe566f6886d9ac1a8a7f76630f28ba20903de507b894a61bb2c5b968763f8",
-  "original_loss_sha256": "1cdeedfe209221dc5b8ae147c68e3de0280c162dc3ebd6d7882f5558587309a7",
-  "loss_port_change": "Only ROOT changed to the example directory. Objective arithmetic unchanged.",
-  "reference_description": "Frozen WT apo/Trp native distogram calibration and crystal indole anchors from the original study.",
-  "msa": "Frozen original WT background shared by both states. Derived AF3 outputs carry the included output terms.",
-  "historical_gradient_check": {
-    "verified": true,
-    "unchanged_wt": true,
-    "prior_relative_error": 1.617622987180638e-07,
-    "version": "2.0.0",
-    "tied_rows": 10,
-    "recycles": 10,
-    "grad_mode": "last_only",
-    "model_grads": true
-  },
+  "reference_sha256": "9ac3ba3ac1bc5b69855253b88e3b99966da172316f6fbb3f4ee8a5bfacd6d654",
+  "loss_port_change": "Retain v2 arithmetic and weights; validate explicit prediction-derived motion_direction instead of crystal-distance signs.",
+  "reference_description": "Template-conditioned WT predicted apo/Trp distributions and predicted finite-grid shift signs. Historical crystal apo/on values remain source geometry only.",
+  "msa": "Native templates with query only. Empty paired and unpaired A3M inputs.",
   "files": {
     "data/3WRP.pdb": "91f06922aca014cb4de40663ec608174c9e69f78ddb0867d3af74cc8c785360c",
-    "data/paired.a3m": "b887393a436bec0f4238a4e04b017c1e905ec0af585baffde605735ff334257a",
-    "data/reference.npz": "e4bbe566f6886d9ac1a8a7f76630f28ba20903de507b894a61bb2c5b968763f8",
-    "data/unpaired.a3m": "f193c1fa188287ceda91a44b664ecdfb3f1cfd919d4c5fe079c0fdb44dff55ae",
-    "data/wt.fasta": "138e9a7ce6da35b4b2763b6f3c5ad839f4bc38baeffad06b174038c551c38ef6"
-  }
+    "data/paired.a3m": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/reference.npz": "9ac3ba3ac1bc5b69855253b88e3b99966da172316f6fbb3f4ee8a5bfacd6d654",
+    "data/unpaired.a3m": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/wt.fasta": "138e9a7ce6da35b4b2763b6f3c5ad839f4bc38baeffad06b174038c551c38ef6",
+    "data/3WRP.cif": "776f996655b3fac94be6d9f0a9aa85dd59930e67dcaad775d6a6eab81f9a52bd",
+    "data/1WRP.cif": "a7e81ce8d4018f74e7699c5c3e6e4831b6d459d120d4d96c58217cf163974e88",
+    "data/ML1.cif": "574d0e2301554d85f7a5a0f980b5258a618134913bc26a96b4d9b25b32723c9f"
+  },
+  "template_inputs": [
+    {
+      "state": "apo",
+      "pdb": "3WRP",
+      "query_length": 107,
+      "template_length": 108,
+      "offset": 1,
+      "matched_residues": 107,
+      "template_sha256": "776f996655b3fac94be6d9f0a9aa85dd59930e67dcaad775d6a6eab81f9a52bd"
+    },
+    {
+      "state": "trp",
+      "pdb": "1WRP",
+      "query_length": 107,
+      "template_length": 107,
+      "offset": 0,
+      "matched_residues": 107,
+      "template_sha256": "a7e81ce8d4018f74e7699c5c3e6e4831b6d459d120d4d96c58217cf163974e88"
+    },
+    {
+      "state": "ml1",
+      "pdb": "1WRP",
+      "query_length": 107,
+      "template_length": 107,
+      "offset": 0,
+      "matched_residues": 107,
+      "template_sha256": "a7e81ce8d4018f74e7699c5c3e6e4831b6d459d120d4d96c58217cf163974e88"
+    }
+  ],
+  "calibration_input_hashes": {
+    "raw/apo_42.npz": "af79f1efd09095c993201c92bd194ba401e4bb4de3b5df208bbe65a9c054ad7b",
+    "raw/trp_42.npz": "01df4d9a4ceeac0486d73d7a19a2e12cc9d26d12374144b093ebd5da8545794b",
+    "raw/ml1_42.npz": "995a70de0c9f46db520a54e56c7f036cf4eb79201f9a60ee47aab9a858431d82",
+    "raw/apo_137.npz": "a27410011bdd86de3c2f8e7bd1556335c43ef7f055b815e81039e5e915d48350",
+    "raw/trp_137.npz": "8fd90f9f8eb1c0f4bd11a6a9bcaa79af309828995bb77aafa02ee837a7385270",
+    "raw/ml1_137.npz": "e27b6a0a84db855f4691946bb1e2ede63a4252e43e80ee2656e97f951b05110c",
+    "raw/apo_2026.npz": "9182c43d98b3e73ebea2432a1d5f84bdc2b73e68d070e9cbd8ebd3a1c630247a",
+    "raw/trp_2026.npz": "c76108e1c1f73cd9c851b14c713ee7cd5ed9d4c1f9a70aa146d3b1dc85e76cb0",
+    "raw/ml1_2026.npz": "4cf1adef90d11811a6bc61c9a6adafeed4a5888a6447144ea320d03183dfae3d"
+  },
+  "motion_reference": "predicted_WT_apo_to_Trp"
 }

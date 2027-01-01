@@ -1,2 +1,5 @@
-# Preserve the fixed-width PDB record format and the archived file digest.
-3WRP.pdb whitespace=-blank-at-eol
+# Preserve exact bytes for the study input hashes.
+*.pdb -text whitespace=-blank-at-eol
+*.cif -text whitespace=-blank-at-eol
+*.a3m -text
+*.fasta -text

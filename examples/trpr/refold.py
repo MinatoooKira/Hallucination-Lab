@@ -10,19 +10,12 @@ import sys
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
+from examples.trpr.templates import template
 import numpy as np
-from examples.trpr.loss import ROOT
+ROOT = Path(__file__).resolve().parent
 
 CORE = np.r_[12:32, 35:43, 46:64, 94:106] - 2
 ARMS = np.arange(68, 92) - 2
-
-
-def replace_query(msa, sequence):
-    lines = msa.splitlines()
-    if not lines or not lines[0].startswith('>'):
-        raise ValueError('Expected an A3M query header')
-    end = next((i for i in range(1, len(lines)) if lines[i].startswith('>')), len(lines))
-    return '\n'.join([lines[0], sequence, *lines[end:]]) + '\n'
 
 
 def prepare(directory):
@@ -37,9 +30,10 @@ def prepare(directory):
         sequence = entry['sequence']
         for state, ligand in [('apo', None), ('trp', 'TRP'), ('ml1', 'ML1')]:
             name = f"trpr_{entry['name'].lower().replace('-', '_')}_{state}"
-            protein = dict(id=['A', 'B'], sequence=sequence, templates=[],
-                           unpairedMsa=replace_query((ROOT / 'data/unpaired.a3m').read_text(), sequence),
-                           pairedMsa=replace_query((ROOT / 'data/paired.a3m').read_text(), sequence))
+            templates = [template(state)]
+            protein = dict(id=['A', 'B'], sequence=sequence, templates=templates,
+                           unpairedMsa='',
+                           pairedMsa='')
             sequences = [{'protein': protein}]
             if ligand:
                 sequences.append({'ligand': dict(id=['C', 'D'], ccdCodes=[ligand])})
@@ -161,7 +155,7 @@ def evaluate(directory, predictions):
     output.mkdir(exist_ok=False)
     def csv_write(name, records):
         with (output / name).open('w', newline='') as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(records[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(records[0]) if records else ['rank','name','ligand','seed','error_3d','angle_deg','target_angle_deg','q'])
             writer.writeheader()
             writer.writerows(records)
     csv_write('all_metrics.csv', rows)

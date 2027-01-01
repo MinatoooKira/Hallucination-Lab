@@ -1,7 +1,6 @@
 """Numerical and integration checks for the real TrpR example, without model weights."""
 from pathlib import Path
 from types import SimpleNamespace
-import importlib.util
 import json
 import sys
 
@@ -20,6 +19,11 @@ def test_inputs_four_way_binding_and_readonly_check(tmp_path, monkeypatch):
     task = workflow.build_task(cfg, d, wt)
     states = task.options['problem']['states']
     bindings = [b for s in states for b in s['design_bindings']]
+    for state in states:
+        code = '3WRP' if state['state_id'] == 'apo' else '1WRP'
+        for c in state['chains'][:2]:
+            assert c['paired_msa'] == c['unpaired_msa'] == ''
+            assert c['templates'][0]['mmcif'].startswith('data_' + code)
     assert len(bindings) == 4 and all(b['residue_indices'] == bindings[0]['residue_indices'] for b in bindings)
     assert all(b['var_id'] == 'pocket' for b in bindings)
     assert len(bindings[0]['residue_indices']) == 10
@@ -77,10 +81,14 @@ def test_invalid_reference_fails():
         loss.check_reference(d)
 
 
-def test_query_replacement_preserves_alignment_background():
-    assert refold.replace_query('>query\nAAAA\nAAAA\n>homologue\nAAaa-A\n', 'CC') == '>query\nCC\n>homologue\nAAaa-A\n'
-    with pytest.raises(ValueError):
-        refold.replace_query('AAAA', 'CC')
+def test_direction_is_prediction_derived():
+    d = loss.load_targets()
+    selected = d['motion_support'].astype(bool)
+    assert np.sum(selected & (d['motion_direction'] < 0)) == 15
+    assert np.sum(selected & (d['motion_direction'] > 0)) == 89
+    d['motion_direction'] = -d['motion_direction']
+    with pytest.raises(ValueError, match='direction'):
+        loss.check_reference(d)
 
 
 def test_prepare_af3_inputs_and_reject_incomplete_predictions(tmp_path):
@@ -93,8 +101,13 @@ def test_prepare_af3_inputs_and_reject_incomplete_predictions(tmp_path):
         record = json.loads(file.read_text())
         assert record['modelSeeds'] == cfg['af3_seeds']
         p = record['sequences'][0]['protein']
-        assert p['id'] == ['A','B'] and p['templates'] == []
-        assert p['unpairedMsa'].splitlines()[1] == wt
+        assert p['id'] == ['A','B'] and len(p['templates']) == 1
+        assert p['unpairedMsa'] == p['pairedMsa'] == ''
+        t = p['templates'][0]
+        offset = int(record['name'].endswith('_apo'))
+        assert t['mmcif'].startswith('data_3WRP' if offset else 'data_1WRP')
+        assert t['queryIndices'] == list(range(107))
+        assert t['templateIndices'] == list(range(offset, 107+offset))
         if not file.stem.endswith('apo'):
             assert record['sequences'][1]['ligand']['id'] == ['C','D']
     with pytest.raises(ValueError, match='Incomplete samples'):
@@ -201,7 +214,7 @@ def test_workflow_exports_and_status_with_model_fixture(tmp_path,monkeypatch,gra
         assert 'Both matched backward checks' in (output/'report.md').read_text()
     else:
         assert len(json.loads((output/'scores.json').read_text()))==14
-        assert len(list((output/'af3_inputs').glob('*.json')))==15
-        assert len(json.loads((output/'selected.json').read_text())['selected'])==4
-        assert (output/'sequences.fasta').read_text().count('>')==4
+        assert len(list((output/'af3_inputs').glob('*.json')))==42
+        assert len(json.loads((output/'selected.json').read_text())['selected'])==13
+        assert (output/'sequences.fasta').read_text().count('>')==13
     with pytest.raises(FileExistsError):workflow.run(output,gradient_only=gradient_only)

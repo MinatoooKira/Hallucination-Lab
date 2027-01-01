@@ -1,6 +1,6 @@
 # TrpR v2 objective and workflow
 
-The study adapts the SBP two-state approach to a symmetric TrpR dimer. One shared pocket sequence is evaluated in apo and melatonin-bound states. The target response is the WT apo → L-tryptophan transition. [loss.py](loss.py) contains the complete differentiable implementation.
+The study adapts the SBP two-state approach to a symmetric TrpR dimer. The apo and both ligand states use native protein templates with empty external MSA fields. One shared pocket sequence is evaluated in apo and melatonin-bound states. The target response is the WT apo → L-tryptophan transition. [loss.py](loss.py) contains the complete differentiable implementation.
 
 ## What carries over from SBP
 
@@ -14,6 +14,10 @@ The study adapts the SBP two-state approach to a symmetric TrpR dimer. One share
 | Refolding | External structure prediction | Three-condition AF3 plus matched WT and seed-wise geometry |
 
 The TrpR callback replaces the SBP objective through the public Python interface. DNA is not part of the differentiable inputs. The recognition-arm geometry acts as the structural proxy during design.
+
+## Matched WT calibration
+
+The [template mapping](templates.py) assigns 3WRP to apo and 1WRP to both ligand states. Both protein copies share the same 107-residue query. [Calibration](calibration.py) averages WT distance distributions over both symmetry-related copies and three seeds. The sign of the predicted WT shift defines the motion direction. The motion term retains pairs whose direction agrees in both copies and every seed, giving 15 contractions and 89 expansions. Each group contributes half of the squared reference shift. [Input provenance](data/provenance.json) records the immutable reference used by the example.
 
 ## Six loss terms
 
@@ -63,9 +67,13 @@ During discrete scoring this becomes the fraction of mutated positions. During o
 
 Two backward passes hold the WT logits fixed, one with the complete objective and one excluding the sequence prior. Their difference must agree with the analytic prior gradient within 2% relative error. Every editable position must have a finite nonzero structural gradient. This excludes an apparent gradient generated entirely by the prior.
 
-The initial pilot proposes the lowest-gradient non-WT amino acid at each of 10 positions. Complete discrete scoring determines the best three singles. Their three pairwise combinations bring the pilot to 13 distinct candidates. Selection uses total loss, followed by independent AF3 refolding.
+The pilot proposes ten single substitutions and scores the three pairwise combinations of the leading singles. All 13 parents enter precursor AF3. The parent score determines processing order and does not remove parents.
 
-The release retains the fixed calibration and original MSA sampling protocol. A different ligand, construct, distance head or reference requires its own calibration. The bundled controls concern the specific TrpR–melatonin example.
+## Paired inverse folding
+
+The [input adapter](inverse/laser_inputs.py) selects the top AF3 model for each parent in the apo and melatonin states. The [study adapter](inverse/query_dual.py) uses the upstream LASErMPNN tied sampler for the two states. The two protein copies share one residue choice at each position. Both states and both chain copies receive equal weight.
+
+The [registry](inverse/registry.py) assigns a final ID only after a real draw. A repeated sequence retains its previous ID, including WT. A product matching a parent is kept with its provenance. Sampling for one parent ends at three new distinct products or twelve draws. In this study, 76 draws yielded 37 distinct non-WT products. The [verifier](inverse/verify_dual.py) checks parent coverage, fixed positions, decoded identities, duplicates and the final manifest.
 
 ## Independent three-dimensional comparison
 

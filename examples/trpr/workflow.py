@@ -13,6 +13,7 @@ import jax.numpy as jnp
 import numpy as np
 import hallucination_lab as hl
 from hallucination_lab.backends.resident_runtime import ResidentRuntime
+from .templates import template
 from .loss import ROOT, WEIGHTS, load_targets, make_loss
 
 ALPHABET = 'ARNDCQEGHILKMFPSTWYV'
@@ -30,13 +31,13 @@ def inputs(config_path=None):
                 'af3_seeds', 'af3_samples_per_seed'}
     if set(config) != expected:
         raise ValueError('Config must contain exactly the documented example fields')
-    if not 1 <= config['top_k'] <= 13:
-        raise ValueError('top_k must be between 1 and 13')
+    if config['top_k'] != 13:
+        raise ValueError('All 13 parents are required for paired inverse folding')
     if config['recycle_count'] != 10 or config['num_msa'] != 1024:
         raise ValueError('Frozen calibration requires 10 recycles and num_msa=1024')
     seeds = config['af3_seeds']
-    if not seeds or len(set(seeds)) != len(seeds) or any(type(s) is not int or s < 0 for s in seeds):
-        raise ValueError('AF3 seeds must be distinct nonnegative integers')
+    if seeds != [42, 137, 2026]:
+        raise ValueError('The matched WT protocol uses seeds 42, 137 and 2026')
     if config['af3_samples_per_seed'] != 5:
         raise ValueError('This example evaluates five diffusion samples per seed')
     provenance = json.loads((ROOT / 'data/provenance.json').read_text())
@@ -56,9 +57,12 @@ def build_task(config, reference, wt, suffix='gradient'):
     paired = (ROOT / 'data/paired.a3m').read_text()
     states = []
     for name in ('apo', 'holo'):
+        template_state = 'apo' if name == 'apo' else 'ml1'
+        native = template(template_state)
+        templates = [dict(mmcif=native['mmcif'], query_indices=native['queryIndices'], template_indices=native['templateIndices'])]
         chains = [dict(kind='protein', chain_id=c, sequence=wt,
                        business_entity_id='TrpR', copy_index=i,
-                       unpaired_msa=unpaired, paired_msa=paired, templates=[])
+                       unpaired_msa=unpaired, paired_msa=paired, templates=templates)
                   for i, c in enumerate('AB', 1)]
         if name == 'holo':
             chains += [dict(kind='ligand', chain_id=c, ligand_kind='ccd',
@@ -198,7 +202,11 @@ def run(directory, config_path=None, gradient_only=False):
                     singles.append((score(changes)['score'], int(position), changes))
                 for first, second in combinations(sorted(singles)[:3], 2):
                     score({**first[2], **second[2]})
-                selected = sorted(rows[1:], key=lambda row: (row['score'], row['name']))[:cfg['top_k']]
+                selected = sorted(rows[1:], key=lambda row: (row['score'], row['name']))
+                if cfg['top_k'] != len(selected) or len(selected) != 13:
+                    raise ValueError('Pilot must forward every one of its 13 proposals')
+                if {r['name'] for r in selected} != {r['name'] for r in rows[1:]}:
+                    raise ValueError('Incomplete all-proposal cohort')
                 write_json(out / 'selected.json', dict(wt=rows[0], selected=selected))
                 with (out / 'sequences.fasta').open('w') as handle:
                     for row in selected:
@@ -216,7 +224,7 @@ def run(directory, config_path=None, gradient_only=False):
                   f"Hallucination Lab {hl.__version__}, {summary['device']}, native JAX backend.", '',
                   f'{max(0, len(rows)-1)} new sequences scored against WT. Smaller total loss ranks first.', '',
                   ('Both matched backward checks are complete.' if gradient_only else
-                   'AF3 input files are prepared for independent refolding. Run the exported predictions before assessing structural motion.'), '',
+                   'These 13 parents still require precursor AF3 predictions, paired LASErMPNN decoding and final AF3 refolding.'), '',
                   '| Name | Loss | Changes, UniProt numbering |', '| --- | ---: | --- |']
         report += [f"| {r['name']} | {r['score']:.7f} | {r['changes']} |" for r in sorted(rows, key=lambda r: r['score'])]
         (out / 'report.md').write_text('\n'.join(report) + '\n')

@@ -18,6 +18,6 @@ Hallucination Lab 通过 `hl` 命令提供七项内置设计任务。打开下�
 
 ## TrpR 转录因子案例
 
-[TrpR 褪黑素口袋设计](https://github.com/MinatoooKira/Hallucination-Lab/tree/main/examples/trpr)通过公开 Python API 接入双态 loss，提供序列反传、梯度引导的小批量设计与 AF3 复折叠验收。运行 `python examples/trpr/run.py --check` 预检查，然后运行 `python examples/trpr/run.py`。
+[TrpR 褪黑素口袋设计](https://github.com/MinatoooKira/Hallucination-Lab/tree/main/examples/trpr)使用天然模板和双态损失函数，不引入外部 MSA。全部亲本经过 LASErMPNN 双态逆折叠，最终产物与同条件野生型 AF3 预测进行比较。
 
 [快速开始](../docs/getting-started/quickstart.zh-CN.md) · [准备输入](../docs/user-guide/inputs.zh-CN.md) · [运行任务](../docs/user-guide/running.zh-CN.md) · [读取结果](../docs/user-guide/results.zh-CN.md) · [文档首页](../docs/README.zh-CN.md) · [English](README.md)
